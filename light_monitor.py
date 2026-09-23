@@ -32,7 +32,7 @@ def main():
    ip=ipaddress.ip_address(h[ip_idx].strip('[]'));t=datetime.strptime(h[3+ip_idx].lstrip('[')+' '+h[4+ip_idx].rstrip(']'),FMT).timestamp()
   except:continue
   path=req[1].split('?',1)[0]
-  if trusted(ip,ns) or any(path.startswith(x) for x in exc) or not any(path==x or path.startswith(x.rstrip('/')+'/') for x in dyn):continue
+  if trusted(ip,ns) or any(path.startswith(x) for x in exc):continue
   k=str(ip);top_urls[path]+=1;st['ips'].setdefault(k,[]).append([t,path])
  candidates=[];slow=[];patterns=Counter()
  for ip,ev in list(st['ips'].items()):
