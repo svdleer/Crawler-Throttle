@@ -1,0 +1,10 @@
+[Unit]
+Description=Digisteden crawler-guard: archive events older than EVENTS_RETENTION_DAYS from events.ndjson
+
+[Service]
+Type=oneshot
+Nice=15
+IOSchedulingClass=idle
+ExecStart=/usr/bin/python3 /opt/scripts/crawler-guard/prune_events.py /etc/digisteden-crawler-guard/crawler-guard.env
+StandardOutput=append:/var/log/digisteden-events-prune.log
+StandardError=append:/var/log/digisteden-events-prune.log

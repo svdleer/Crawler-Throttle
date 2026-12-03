@@ -1,0 +1,11 @@
+[Unit]
+Description=Archive old crawler-guard events daily
+
+[Timer]
+OnCalendar=*-*-* 04:40:00
+RandomizedDelaySec=5min
+Persistent=true
+Unit=digisteden-events-prune.service
+
+[Install]
+WantedBy=timers.target
