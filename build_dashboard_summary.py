@@ -215,7 +215,7 @@ def main() -> None:
     cpu_count = os.cpu_count() or 1
     try:
         # Try to read from latest.json first (has fresh load from update_load.py)
-        latest = json.loads(Path(state_dir) / 'latest.json'.read_text())
+        latest = json.loads((Path(state_dir) / 'latest.json').read_text())
         if 'load' in latest:
             load_1 = latest.get('load')
             load_5 = latest.get('load_5')
