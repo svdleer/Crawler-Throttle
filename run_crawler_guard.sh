@@ -69,6 +69,12 @@ load_file.write_text(json.dumps(load_data))
     "$BASE/render_status.py" "$STATE/latest.json" "$HTML_TMP" "$STATE/dashboard-summary.json"
     mv "$HTML_TMP" "$STATE/status.html"
     chmod 0644 "$STATE/status.html"
+    
+    # Deploy nginx vhost config and reload
+    if [ -f "$BASE/vhost_nginx.conf" ]; then
+        cp "$BASE/vhost_nginx.conf" /etc/nginx/conf.d/digistad-crawler-guard.conf 2>/dev/null || true
+        nginx -t >/dev/null 2>&1 && nginx -s reload || true
+    fi
 else
     exit 1
 fi
