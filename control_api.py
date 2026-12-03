@@ -7,6 +7,7 @@ import hashlib
 import hmac
 import ipaddress
 import json
+import os
 import time
 import subprocess
 from http import HTTPStatus
@@ -132,6 +133,47 @@ def config_values() -> dict[str, str]:
     except FileNotFoundError:
         pass
     return values
+
+
+_LOAD_THRESHOLDS: tuple[float, float, float] = (0.0, 5.0, 10.0)  # (read_at, green_max, amber_max)
+
+
+def load_thresholds() -> tuple[float, float]:
+    """Same thresholds as build_dashboard_summary.py; config re-read at most once a minute."""
+    global _LOAD_THRESHOLDS
+    if time.time() - _LOAD_THRESHOLDS[0] > 60:
+        values = config_values()
+        try:
+            green, amber = float(values.get("LOAD_GREEN_MAX", 5)), float(values.get("LOAD_AMBER_MAX", 10))
+        except ValueError:
+            green, amber = 5.0, 10.0
+        _LOAD_THRESHOLDS = (time.time(), green, amber)
+    return _LOAD_THRESHOLDS[1], _LOAD_THRESHOLDS[2]
+
+
+def live_load() -> dict:
+    """Current load average plus CPU pressure (PSI). Only reads /proc."""
+    parts = Path("/proc/loadavg").read_text().split()
+    load_1, load_5, load_15 = float(parts[0]), float(parts[1]), float(parts[2])
+    cpu_count = os.cpu_count() or 1
+    green_max, amber_max = load_thresholds()
+    result = {
+        "at": time.time(),
+        "load_1": load_1, "load_5": load_5, "load_15": load_15,
+        "cpu_count": cpu_count,
+        "load_per_core": round(load_1 / cpu_count, 2),
+        "load_level": "green" if load_1 < green_max else ("amber" if load_1 <= amber_max else "red"),
+        "cpu_pressure_avg10": None, "cpu_pressure_avg60": None,
+    }
+    try:
+        for line in Path("/proc/pressure/cpu").read_text().splitlines():
+            if line.startswith("some "):
+                fields = dict(item.split("=", 1) for item in line.split()[1:])
+                result["cpu_pressure_avg10"] = float(fields["avg10"])
+                result["cpu_pressure_avg60"] = float(fields["avg60"])
+    except (OSError, KeyError, ValueError):
+        pass
+    return result
 
 
 def canary_secret() -> bytes:
@@ -278,7 +320,16 @@ class Handler(BaseHTTPRequestHandler):
         return raw, data
 
     def do_GET(self):
-        self.reply(HTTPStatus.OK, {"ok": True}) if self.path == "/health" else self.reply(HTTPStatus.NOT_FOUND, {"error": "not found"})
+        path = self.path.split("?", 1)[0]
+        if path == "/health":
+            self.reply(HTTPStatus.OK, {"ok": True})
+        elif path == "/load":
+            try:
+                self.reply(HTTPStatus.OK, {"ok": True, **live_load()})
+            except (OSError, ValueError) as error:
+                self.reply(HTTPStatus.INTERNAL_SERVER_ERROR, {"ok": False, "error": str(error)})
+        else:
+            self.reply(HTTPStatus.NOT_FOUND, {"error": "not found"})
 
     def do_POST(self):
         try:
