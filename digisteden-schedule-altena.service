@@ -1,0 +1,18 @@
+[Unit]
+Description=Laravel scheduler for altena.net
+After=network-online.target mariadb.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=altena
+WorkingDirectory=/home/httpd/vhosts/altena.net/httpdocs
+ExecStart=/home/httpd/vhosts/altena.net/.phpenv/shims/php artisan schedule:work
+Restart=always
+RestartSec=10
+KillMode=mixed
+TimeoutStopSec=30
+Environment=HOME=/home/httpd/vhosts/altena.net
+
+[Install]
+WantedBy=multi-user.target

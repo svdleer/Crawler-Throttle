@@ -1,0 +1,429 @@
+{
+  "log_bytes": 6759397,
+  "parsed_queries": 6090,
+  "patterns": [
+    {
+      "count": 101,
+      "total_seconds": 2616.871,
+      "max_seconds": 197.116084,
+      "avg_seconds": 25.91,
+      "max_rows_examined": 1135969,
+      "total_rows_examined": 65706335,
+      "users": [
+        "digisteden_31298379[digisteden_31298379] @ localhost []"
+      ],
+      "last_time": "261121",
+      "normalized_sql": "select `viewable_type`, `viewable_id`, SUM(views) as totalViews from `views_archive` where `author_id` = ? and `year` >= ? and `collection` != '?' group by `viewable_type`, `viewable_id` order by `totalViews` desc limit ?;",
+      "example_sql": "select `viewable_type`, `viewable_id`, SUM(views) as totalViews from `views_archive` where `author_id` = 27 and `year` >= 2025 and `collection` != 'nl' group by `viewable_type`, `viewable_id` order by `totalViews` desc limit 10;"
+    },
+    {
+      "count": 65,
+      "total_seconds": 2524.85,
+      "max_seconds": 50.038398,
+      "avg_seconds": 38.844,
+      "max_rows_examined": 0,
+      "total_rows_examined": 0,
+      "users": [
+        "digisteden_31298379[digisteden_31298379] @ localhost []"
+      ],
+      "last_time": "261123",
+      "normalized_sql": "select * from `jobs` where `queue` = '?' and ((`reserved_at` is null and `available_at` <= ?) or (`reserved_at` <= ?)) order by `id` asc limit ? FOR UPDATE SKIP LOCKED;",
+      "example_sql": "select * from `jobs` where `queue` = 'default' and ((`reserved_at` is null and `available_at` <= 1793069459) or (`reserved_at` <= 1793068259)) order by `id` asc limit 1 FOR UPDATE SKIP LOCKED;"
+    },
+    {
+      "count": 206,
+      "total_seconds": 2504.249,
+      "max_seconds": 41.569763,
+      "avg_seconds": 12.157,
+      "max_rows_examined": 76452,
+      "total_rows_examined": 7953625,
+      "users": [
+        "admin[admin] @ localhost []"
+      ],
+      "last_time": "261123",
+      "normalized_sql": "SELECT /*!? SQL_NO_CACHE */ `id`, `loggable_type`, `object_id`, `user_id`, `action`, `description`, `mutations`, `created_at`, `updated_at` FROM `activity_logs`;",
+      "example_sql": "SELECT /*!40001 SQL_NO_CACHE */ `id`, `loggable_type`, `object_id`, `user_id`, `action`, `description`, `mutations`, `created_at`, `updated_at` FROM `activity_logs`;"
+    },
+    {
+      "count": 132,
+      "total_seconds": 2423.635,
+      "max_seconds": 168.612918,
+      "avg_seconds": 18.361,
+      "max_rows_examined": 4725883,
+      "total_rows_examined": 407458248,
+      "users": [
+        "digisteden_31298379[digisteden_31298379] @ localhost []"
+      ],
+      "last_time": "261123",
+      "normalized_sql": "select `year`, SUM(views) as totalViews from `views_archive` where `viewable_type` = '?' and `year` >= ? and `collection` != '?' group by `year` order by `year` desc;",
+      "example_sql": "select `year`, SUM(views) as totalViews from `views_archive` where `viewable_type` = 'App\\\\Models\\\\NewsItem' and `year` >= 2025 and `collection` != 'nl' group by `year` order by `year` desc;"
+    },
+    {
+      "count": 67,
+      "total_seconds": 2112.16,
+      "max_seconds": 246.52929,
+      "avg_seconds": 31.525,
+      "max_rows_examined": 7388172,
+      "total_rows_examined": 475308579,
+      "users": [
+        "digisteden_31298379[digisteden_31298379] @ localhost []"
+      ],
+      "last_time": "261123",
+      "normalized_sql": "select `viewable_type`, SUM(views) as totalViews from `views_archive` where `year` >= ? and `collection` != '?' group by `viewable_type`;",
+      "example_sql": "select `viewable_type`, SUM(views) as totalViews from `views_archive` where `year` >= 2025 and `collection` != 'nl' group by `viewable_type`;"
+    },
+    {
+      "count": 450,
+      "total_seconds": 1784.426,
+      "max_seconds": 29.194389,
+      "avg_seconds": 3.965,
+      "max_rows_examined": 79932,
+      "total_rows_examined": 35364793,
+      "users": [
+        "digisteden_31298379[digisteden_31298379] @ localhost []"
+      ],
+      "last_time": "260921",
+      "normalized_sql": "select * from `news_items` where `is_published_nl` = ? and `published_at` <= '?' and exists (select /*+ NO_SEMIJOIN() */ ? from `news_items_to_news_categories` where `news_items_to_news_categories`.`news_item_id` = `news_items`.`id` and `news_items_to_news_categories`.`news_category_id` = ?) and exists (select * from `models_to_domains` where `news_items`.`id` = `models_to_domains`.`model_id` and `domain_id` = ? and `model_type` = '?') and `news_items`.`deleted_at` is null and `is_submission` = ? order by `published_at` desc limit ?;",
+      "example_sql": "select * from `news_items` where `is_published_nl` = 1 and `published_at` <= '2026-09-20 02:16:30' and exists (select /*+ NO_SEMIJOIN() */ 1 from `news_items_to_news_categories` where `news_items_to_news_categories`.`news_item_id` = `news_items`.`id` and `news_items_to_news_categories`.`news_category_id` = 3) and exists (select * from `models_to_domains` where `news_items`.`id` = `models_to_domains`.`model_id` and `domain_id` = 8 and `model_type` = 'App\\\\Models\\\\NewsItem') and `news_items`.`deleted_at` is null and `is_submission` = 0 order by `published_at` desc limit 17;"
+    },
+    {
+      "count": 440,
+      "total_seconds": 1516.992,
+      "max_seconds": 19.373481,
+      "avg_seconds": 3.448,
+      "max_rows_examined": 79159,
+      "total_rows_examined": 30479582,
+      "users": [
+        "digisteden_31298379[digisteden_31298379] @ localhost []"
+      ],
+      "last_time": "261120",
+      "normalized_sql": "select * from `news_items` where `is_published_nl` = ? and `published_at` <= '?' and `id` not in (?, ?, ?, ?, ?) and (exists (select * from `news_categories` inner join `news_items_to_news_categories` on `news_categories`.`id` = `news_items_to_news_categories`.`news_category_id` where `news_items`.`id` = `news_items_to_news_categories`.`news_item_id` and not `news_categories`.`id` = ? and not `news_categories`.`id` = ? and `news_categories`.`deleted_at` is null and exists (select * from `models_to_domains` where `news_categories`.`id` = `models_to_domains`.`model_id` and `domain_id` = ? and `model_type` = '?')) or not exists (select * from `news_categories` inner join `news_items_to_news_categories` on `news_categories`.`id` = `news_items_to_news_categories`.`news_category_id` where `news_items`.`id` = `news_items_to_news_categories`.`news_item_id` and `news_categories`.`deleted_at` is null and exists (select * from `models_to_domains` where `news_categories`.`id` = `models_to_domains`.`model_id` and `domain_id` = ? and `model_type` = '?'))) and exists (select * from `models_to_domains` where `news_items`.`id` = `models_to_domains`.`model_id` and `domain_id` = ? and `model_type` = '?') and `news_items`.`deleted_at` is null and `is_submission` = ? order by `published_at` desc limit ?;",
+      "example_sql": "select * from `news_items` where `is_published_nl` = 1 and `published_at` <= '2026-09-24 10:04:00' and `id` not in (124879, 124869, 124636, 124625, 124619) and (exists (select * from `news_categories` inner join `news_items_to_news_categories` on `news_categories`.`id` = `news_items_to_news_categories`.`news_category_id` where `news_items`.`id` = `news_items_to_news_categories`.`news_item_id` and not `news_categories`.`id` = 5 and not `news_categories`.`id` = 12648 and `news_categories`.`deleted_at` is null and exists (select * from `models_to_domains` where `news_categories`.`id` = `models_to_domains`.`model_id` and `domain_id` = 4 and `model_type` = 'App\\\\Models\\\\NewsCategory')) or not exists (select * from `news_categories` inner join `news_items_to_news_categories` on `news_categories`.`id` = `news_items_to_news_categories`.`news_category_id` where `news_items`.`id` = `news_items_to_news_categories`.`news_item_id` and `news_categories`.`deleted_at` is null and exists (select * from `models_to_domains` where `news_categories`.`id` = `models_to_domains`.`model_id` and `domain_id` = 4 and `model_type` = 'App\\\\Models\\\\NewsCategory'))) and exists (select * from `models_to_domains` where `news_items`.`id` = `models_to_domains`.`model_id` and `domain_id` = 4 and `model_type` = 'App\\\\Models\\\\NewsItem') and `news_items`.`deleted_at` is null and `is_submission` = 0 order by `published_at` desc limit 10;"
+    },
+    {
+      "count": 69,
+      "total_seconds": 1282.42,
+      "max_seconds": 40.2462,
+      "avg_seconds": 18.586,
+      "max_rows_examined": 7388172,
+      "total_rows_examined": 492787813,
+      "users": [
+        "admin[admin] @ localhost []"
+      ],
+      "last_time": "261123",
+      "normalized_sql": "SELECT /*!? SQL_NO_CACHE */ `id`, `viewable_type`, `viewable_id`, `month`, `year`, `collection`, `views`, `author_id` FROM `views_archive`;",
+      "example_sql": "SELECT /*!40001 SQL_NO_CACHE */ `id`, `viewable_type`, `viewable_id`, `month`, `year`, `collection`, `views`, `author_id` FROM `views_archive`;"
+    },
+    {
+      "count": 71,
+      "total_seconds": 1148.94,
+      "max_seconds": 103.157632,
+      "avg_seconds": 16.182,
+      "max_rows_examined": 7388172,
+      "total_rows_examined": 503864112,
+      "users": [
+        "digisteden_31298379[digisteden_31298379] @ localhost []"
+      ],
+      "last_time": "261123",
+      "normalized_sql": "select sum(`views`) as aggregate from `views_archive` where `year` >= ? and `collection` != '?';",
+      "example_sql": "select sum(`views`) as aggregate from `views_archive` where `year` >= 2025 and `collection` != 'nl';"
+    },
+    {
+      "count": 325,
+      "total_seconds": 1113.251,
+      "max_seconds": 8.648393,
+      "avg_seconds": 3.425,
+      "max_rows_examined": 373289,
+      "total_rows_examined": 107173841,
+      "users": [
+        "digisteden_31298379[digisteden_31298379] @ localhost []"
+      ],
+      "last_time": "261123",
+      "normalized_sql": "select `tags`.`id`, `tags`.`slug`, `tags`.`updated_at`, `tags`.`created_at` from `tags` where exists (select ? from `tags_to_objects` inner join `models_to_domains` on `models_to_domains`.`model_type` = `tags_to_objects`.`taggable_type` and `models_to_domains`.`model_id` = `tags_to_objects`.`object_id` where `tags_to_objects`.`tag_id` = `tags`.`id` and `models_to_domains`.`domain_id` = ?) and `id` > ? order by `id` asc limit ?;",
+      "example_sql": "select `tags`.`id`, `tags`.`slug`, `tags`.`updated_at`, `tags`.`created_at` from `tags` where exists (select 1 from `tags_to_objects` inner join `models_to_domains` on `models_to_domains`.`model_type` = `tags_to_objects`.`taggable_type` and `models_to_domains`.`model_id` = `tags_to_objects`.`object_id` where `tags_to_objects`.`tag_id` = `tags`.`id` and `models_to_domains`.`domain_id` = 2) and `id` > 67639 order by `id` asc limit 500;"
+    },
+    {
+      "count": 33,
+      "total_seconds": 1088.267,
+      "max_seconds": 42.894391,
+      "avg_seconds": 32.978,
+      "max_rows_examined": 980896,
+      "total_rows_examined": 20089495,
+      "users": [
+        "digisteden_31298379[digisteden_31298379] @ localhost []"
+      ],
+      "last_time": "261119",
+      "normalized_sql": "select `current`.`viewable_type`, `current`.`viewable_id`, SUM(current.views) as current_views, SUM(IFNULL(previous.views, ?)) as previous_views, SUM(current.views) - SUM(IFNULL(previous.views, ?)) as growth, CASE WHEN SUM(IFNULL(previous.views, ?)) > ? THEN ((SUM(current.views) - SUM(IFNULL(previous.views, ?))) / SUM(IFNULL(previous.views, ?))) * ? ELSE ? END as growth_percentage from `views_archive` as `current` left join `views_archive` as `previous` on `current`.`viewable_id` = `previous`.`viewable_id` and `current`.`viewable_type` = `previous`.`viewable_type` and `previous`.`month` = ? and `previous`.`year` = ? and `previous`.`collection` != '?' where `current`.`month` = ? and `current`.`year` = ? and `current`.`collection` != '?' group by `current`.`viewable_type`, `current`.`viewable_id` having `growth` > ? order by `growth_percentage` desc limit ?;",
+      "example_sql": "select `current`.`viewable_type`, `current`.`viewable_id`, SUM(current.views) as current_views, SUM(IFNULL(previous.views, 0)) as previous_views, SUM(current.views) - SUM(IFNULL(previous.views, 0)) as growth, CASE WHEN SUM(IFNULL(previous.views, 0)) > 0 THEN ((SUM(current.views) - SUM(IFNULL(previous.views, 0))) / SUM(IFNULL(previous.views, 0))) * 100 ELSE 0 END as growth_percentage from `views_archive` as `current` left join `views_archive` as `previous` on `current`.`viewable_id` = `previous`.`viewable_id` and `current`.`viewable_type` = `previous`.`viewable_type` and `previous`.`month` = 9 and `previous`.`year` = 2026 and `previous`.`collection` != 'nl' where `current`.`month` = 10 and `current`.`year` = 2026 and `current`.`collection` != 'nl' group by `current`.`viewable_type`, `current`.`viewable_id` having `growth` > 0 order by `growth_percentage` desc limit 20;"
+    },
+    {
+      "count": 28,
+      "total_seconds": 988.22,
+      "max_seconds": 62.356041,
+      "avg_seconds": 35.294,
+      "max_rows_examined": 7387050,
+      "total_rows_examined": 195696326,
+      "users": [
+        "digisteden_31298379[digisteden_31298379] @ localhost []"
+      ],
+      "last_time": "261119",
+      "normalized_sql": "select `viewable_type`, COUNT(DISTINCT viewable_id) as total_items, SUM(views) as total_views, AVG(views) as avg_views, MAX(views) as max_views from `views_archive` where `year` >= ? and `collection` != '?' group by `viewable_type` order by `total_views` desc;",
+      "example_sql": "select `viewable_type`, COUNT(DISTINCT viewable_id) as total_items, SUM(views) as total_views, AVG(views) as avg_views, MAX(views) as max_views from `views_archive` where `year` >= 2025 and `collection` != 'nl' group by `viewable_type` order by `total_views` desc;"
+    },
+    {
+      "count": 343,
+      "total_seconds": 879.625,
+      "max_seconds": 8.565567,
+      "avg_seconds": 2.565,
+      "max_rows_examined": 47265,
+      "total_rows_examined": 14501009,
+      "users": [
+        "rooteroni[rooteroni] @ localhost []",
+        "vandaagenmorgen[vandaagenmorgen] @ localhost [127.0.0.1]"
+      ],
+      "last_time": "261123",
+      "normalized_sql": "select * from `news_items` where json_unquote(json_extract(`slug`, '?')) = '?' and `is_published_nl` = ? and `published_at` <= '?' and `news_items`.`deleted_at` is null and exists (select * from `models_to_domains` where `news_items`.`id` = `models_to_domains`.`model_id` and `domain_id` = ? and `model_type` = '?') and `is_submission` = ? limit ?;",
+      "example_sql": "select * from `news_items` where json_unquote(json_extract(`slug`, '$.\"nl\"')) = 'eerste-tiny-houses-geplaats-aan-de-beersteeg-west-2023-10-25' and `is_published_nl` = 1 and `published_at` <= '2026-09-20 02:42:55' and `news_items`.`deleted_at` is null and exists (select * from `models_to_domains` where `news_items`.`id` = `models_to_domains`.`model_id` and `domain_id` = 2 and `model_type` = 'App\\\\Models\\\\NewsItem') and `is_submission` = 0 limit 1;"
+    },
+    {
+      "count": 283,
+      "total_seconds": 876.639,
+      "max_seconds": 11.544091,
+      "avg_seconds": 3.098,
+      "max_rows_examined": 127717,
+      "total_rows_examined": 30997241,
+      "users": [
+        "digisteden_31298379[digisteden_31298379] @ localhost []"
+      ],
+      "last_time": "261123",
+      "normalized_sql": "select /*+ NO_MERGE(news_category_domain_ids) */ `news_items`.`id`, `news_items`.`title`, `news_items`.`slug`, `news_items`.`slug_nl`, `news_items`.`intro`, `news_items`.`is_published`, `news_items`.`is_published_nl`, `news_items`.`is_submission`, `news_items`.`image_id`, `news_items`.`image_properties`, `news_items`.`author_id`, `news_items`.`published_at`, `news_items`.`created_at`, `news_items`.`updated_at`, `news_items`.`deleted_at` from `news_items` inner join (select `d`.`model_id` as `id` from `models_to_domains` as `d` where `d`.`model_type` = '?' and exists (select ? from `news_items_to_news_categories` as `c` where `c`.`news_category_id` = ? and `c`.`news_item_id` = `d`.`model_id`) and `d`.`domain_id` = ?) as `news_category_domain_ids` on `news_category_domain_ids`.`id` = `news_items`.`id` where `is_published_nl` = ? and `published_at` <= '?' and `news_items`.`deleted_at` is null and `is_submission` = ? order by `published_at` desc limit ?;",
+      "example_sql": "select /*+ NO_MERGE(news_category_domain_ids) */ `news_items`.`id`, `news_items`.`title`, `news_items`.`slug`, `news_items`.`slug_nl`, `news_items`.`intro`, `news_items`.`is_published`, `news_items`.`is_published_nl`, `news_items`.`is_submission`, `news_items`.`image_id`, `news_items`.`image_properties`, `news_items`.`author_id`, `news_items`.`published_at`, `news_items`.`created_at`, `news_items`.`updated_at`, `news_items`.`deleted_at` from `news_items` inner join (select `d`.`model_id` as `id` from `models_to_domains` as `d` where `d`.`model_type` = 'App\\\\Models\\\\NewsItem' and exists (select 1 from `news_items_to_news_categories` as `c` where `c`.`news_category_id` = 12648 and `c`.`news_item_id` = `d`.`model_id`) and `d`.`domain_id` = 2) as `news_category_domain_ids` on `news_category_domain_ids`.`id` = `news_items`.`id` where `is_published_nl` = 1 and `published_at` <= '2026-10-20 00:00:00' and `news_items`.`deleted_at` is null and `is_submission` = 0 order by `published_at` desc limit 17;"
+    },
+    {
+      "count": 126,
+      "total_seconds": 797.812,
+      "max_seconds": 57.538236,
+      "avg_seconds": 6.332,
+      "max_rows_examined": 2080342,
+      "total_rows_examined": 180067810,
+      "users": [
+        "digisteden_31298379[digisteden_31298379] @ localhost []"
+      ],
+      "last_time": "261123",
+      "normalized_sql": "select `viewable_id`, SUM(views) as totalViews from `views_archive` where `viewable_type` = '?' and `year` >= ? and `collection` != '?' group by `viewable_id` order by `totalViews` desc limit ?;",
+      "example_sql": "select `viewable_id`, SUM(views) as totalViews from `views_archive` where `viewable_type` = 'App\\\\Models\\\\NewsItem' and `year` >= 2025 and `collection` != 'nl' group by `viewable_id` order by `totalViews` desc limit 10;"
+    },
+    {
+      "count": 62,
+      "total_seconds": 758.342,
+      "max_seconds": 32.633276,
+      "avg_seconds": 12.231,
+      "max_rows_examined": 223,
+      "total_rows_examined": 13826,
+      "users": [
+        "admin[admin] @ localhost []"
+      ],
+      "last_time": "261123",
+      "normalized_sql": "SELECT /*!? SQL_NO_CACHE */ `id`, `model_type`, `model_id`, `column_name`, `original_value`, `images_extracted`, `created_at` FROM `embedded_image_backups`;",
+      "example_sql": "SELECT /*!40001 SQL_NO_CACHE */ `id`, `model_type`, `model_id`, `column_name`, `original_value`, `images_extracted`, `created_at` FROM `embedded_image_backups`;"
+    },
+    {
+      "count": 69,
+      "total_seconds": 662.741,
+      "max_seconds": 96.262308,
+      "avg_seconds": 9.605,
+      "max_rows_examined": 3301956,
+      "total_rows_examined": 208141655,
+      "users": [
+        "digisteden_31298379[digisteden_31298379] @ localhost []"
+      ],
+      "last_time": "261123",
+      "normalized_sql": "select `collection`, SUM(views) as totalViews from `views_archive` where `year` >= ? and `collection` != '?' group by `collection`;",
+      "example_sql": "select `collection`, SUM(views) as totalViews from `views_archive` where `year` >= 2025 and `collection` != 'nl' group by `collection`;"
+    },
+    {
+      "count": 76,
+      "total_seconds": 593.422,
+      "max_seconds": 23.291334,
+      "avg_seconds": 7.808,
+      "max_rows_examined": 364953,
+      "total_rows_examined": 13634213,
+      "users": [
+        "digisteden_31298379[digisteden_31298379] @ localhost []",
+        "rooteroni[rooteroni] @ localhost []",
+        "vandaagenmorgen[vandaagenmorgen] @ localhost [127.0.0.1]"
+      ],
+      "last_time": "261123",
+      "normalized_sql": "select viewable_type, viewable_id, MONTH(viewed_at) as month, YEAR(viewed_at) as year, collection, COUNT(*) as views from `views` group by `viewable_type`, `viewable_id`, `month`, `year`, `collection`;",
+      "example_sql": "select viewable_type, viewable_id, MONTH(viewed_at) as month, YEAR(viewed_at) as year, collection, COUNT(*) as views from `views` group by `viewable_type`, `viewable_id`, `month`, `year`, `collection`;"
+    },
+    {
+      "count": 128,
+      "total_seconds": 569.377,
+      "max_seconds": 52.896447,
+      "avg_seconds": 4.448,
+      "max_rows_examined": 1404927,
+      "total_rows_examined": 118605386,
+      "users": [
+        "digisteden_31298379[digisteden_31298379] @ localhost []"
+      ],
+      "last_time": "261123",
+      "normalized_sql": "select `month`, SUM(views) as totalViews from `views_archive` where `viewable_type` = '?' and `year` = ? and `collection` != '?' group by `month` order by `month` desc;",
+      "example_sql": "select `month`, SUM(views) as totalViews from `views_archive` where `viewable_type` = 'App\\\\Models\\\\NewsItem' and `year` = 2026 and `collection` != 'nl' group by `month` order by `month` desc;"
+    },
+    {
+      "count": 25,
+      "total_seconds": 534.669,
+      "max_seconds": 36.879016,
+      "avg_seconds": 21.387,
+      "max_rows_examined": 7387050,
+      "total_rows_examined": 176952923,
+      "users": [
+        "digisteden_31298379[digisteden_31298379] @ localhost []"
+      ],
+      "last_time": "261119",
+      "normalized_sql": "select `viewable_type`, COUNT(DISTINCT viewable_id) as total_items, SUM(views) as total_views, AVG(views) as avg_views_per_item, MAX(views) as max_views, MIN(views) as min_views from `views_archive` where `year` >= ? and `collection` != '?' group by `viewable_type` order by `total_views` desc;",
+      "example_sql": "select `viewable_type`, COUNT(DISTINCT viewable_id) as total_items, SUM(views) as total_views, AVG(views) as avg_views_per_item, MAX(views) as max_views, MIN(views) as min_views from `views_archive` where `year` >= 2025 and `collection` != 'nl' group by `viewable_type` order by `total_views` desc;"
+    },
+    {
+      "count": 61,
+      "total_seconds": 422.795,
+      "max_seconds": 40.314342,
+      "avg_seconds": 6.931,
+      "max_rows_examined": 101769,
+      "total_rows_examined": 6179146,
+      "users": [
+        "admin[admin] @ localhost []"
+      ],
+      "last_time": "261116",
+      "normalized_sql": "SELECT /*!? SQL_NO_CACHE */ `id`, `title`, `slug`, `intro`, `text`, `noindex`, `nofollow`, `canonical_url`, `meta_description`, `creator_id`, `author_id`, `last_updated_by`, `is_submission`, `is_published`, `should_notify`, `image_id`, `image_properties`, `album`, `published_at`, `created_at`, `updated_at`, `deleted_at`, `is_published_nl`, `slug_nl` FROM `news_items`;",
+      "example_sql": "SELECT /*!40001 SQL_NO_CACHE */ `id`, `title`, `slug`, `intro`, `text`, `noindex`, `nofollow`, `canonical_url`, `meta_description`, `creator_id`, `author_id`, `last_updated_by`, `is_submission`, `is_published`, `should_notify`, `image_id`, `image_properties`, `album`, `published_at`, `created_at`, `updated_at`, `deleted_at`, `is_published_nl`, `slug_nl` FROM `news_items`;"
+    },
+    {
+      "count": 70,
+      "total_seconds": 394.365,
+      "max_seconds": 9.369906,
+      "avg_seconds": 5.634,
+      "max_rows_examined": 3300901,
+      "total_rows_examined": 182691655,
+      "users": [
+        "digisteden_31298379[digisteden_31298379] @ localhost []"
+      ],
+      "last_time": "261119",
+      "normalized_sql": "select `author_id`, SUM(views) as totalViews from `views_archive` where `author_id` is not null and `year` >= ? and `collection` != '?' group by `author_id` order by `totalViews` desc limit ?;",
+      "example_sql": "select `author_id`, SUM(views) as totalViews from `views_archive` where `author_id` is not null and `year` >= 2025 and `collection` != 'nl' group by `author_id` order by `totalViews` desc limit 10;"
+    },
+    {
+      "count": 116,
+      "total_seconds": 388.379,
+      "max_seconds": 21.269853,
+      "avg_seconds": 3.348,
+      "max_rows_examined": 920834,
+      "total_rows_examined": 80429213,
+      "users": [
+        "digisteden_31298379[digisteden_31298379] @ localhost []"
+      ],
+      "last_time": "261123",
+      "normalized_sql": "select `viewable_type`, SUM(views) as totalViews from `views_archive` where `collection` = '?' and `collection` != '?' and `year` >= ? group by `viewable_type`;",
+      "example_sql": "select `viewable_type`, SUM(views) as totalViews from `views_archive` where `collection` = '7' and `collection` != 'nl' and `year` >= 2025 group by `viewable_type`;"
+    },
+    {
+      "count": 35,
+      "total_seconds": 362.441,
+      "max_seconds": 13.801995,
+      "avg_seconds": 10.355,
+      "max_rows_examined": 3300825,
+      "total_rows_examined": 105440763,
+      "users": [
+        "digisteden_31298379[digisteden_31298379] @ localhost []"
+      ],
+      "last_time": "261119",
+      "normalized_sql": "select `viewable_type`, SUM(views) as totalViews from `views_archive` where `year` >= ? and `collection` != '?' group by `viewable_type` order by `totalViews` desc limit ?;",
+      "example_sql": "select `viewable_type`, SUM(views) as totalViews from `views_archive` where `year` >= 2025 and `collection` != 'nl' group by `viewable_type` order by `totalViews` desc limit 1;"
+    },
+    {
+      "count": 109,
+      "total_seconds": 353.498,
+      "max_seconds": 21.98039,
+      "avg_seconds": 3.243,
+      "max_rows_examined": 609035,
+      "total_rows_examined": 45077346,
+      "users": [
+        "digisteden_31298379[digisteden_31298379] @ localhost []"
+      ],
+      "last_time": "261123",
+      "normalized_sql": "select `year`, SUM(views) as totalViews from `views_archive` where `collection` = '?' and `collection` != '?' and `viewable_type` = '?' and `year` >= ? group by `year` order by `year` desc;",
+      "example_sql": "select `year`, SUM(views) as totalViews from `views_archive` where `collection` = '7' and `collection` != 'nl' and `viewable_type` = 'App\\\\Models\\\\NewsItem' and `year` >= 2025 group by `year` order by `year` desc;"
+    },
+    {
+      "count": 22,
+      "total_seconds": 351.797,
+      "max_seconds": 24.553744,
+      "avg_seconds": 15.991,
+      "max_rows_examined": 3970642,
+      "total_rows_examined": 78862016,
+      "users": [
+        "digisteden_31298379[digisteden_31298379] @ localhost []"
+      ],
+      "last_time": "261112",
+      "normalized_sql": "select CASE WHEN DATEDIFF(NOW(), news_items.created_at) <= ? THEN \"Deze Week\" WHEN DATEDIFF(NOW(), news_items.created_at) <= ? THEN \"Deze Maand\" WHEN DATEDIFF(NOW(), news_items.created_at) <= ? THEN \"Laatste ? Maanden\" ELSE \"Ouder\" END as age_group, SUM(views_archive.views) as total_views from `views_archive` inner join `news_items` on `views_archive`.`viewable_id` = `news_items`.`id` and `views_archive`.`viewable_type` = '?' where `views_archive`.`year` >= ? and `views_archive`.`collection` != '?' group by `age_group`;",
+      "example_sql": "select CASE WHEN DATEDIFF(NOW(), news_items.created_at) <= 7 THEN \"Deze Week\" WHEN DATEDIFF(NOW(), news_items.created_at) <= 30 THEN \"Deze Maand\" WHEN DATEDIFF(NOW(), news_items.created_at) <= 90 THEN \"Laatste 3 Maanden\" ELSE \"Ouder\" END as age_group, SUM(views_archive.views) as total_views from `views_archive` inner join `news_items` on `views_archive`.`viewable_id` = `news_items`.`id` and `views_archive`.`viewable_type` = 'App\\\\Models\\\\NewsItem' where `views_archive`.`year` >= 2025 and `views_archive`.`collection` != 'nl' group by `age_group`;"
+    },
+    {
+      "count": 62,
+      "total_seconds": 339.303,
+      "max_seconds": 26.226749,
+      "avg_seconds": 5.473,
+      "max_rows_examined": 1877495,
+      "total_rows_examined": 108679556,
+      "users": [
+        "digisteden_31298379[digisteden_31298379] @ localhost []"
+      ],
+      "last_time": "261121",
+      "normalized_sql": "select `author_id`, SUM(views) as totalViews from `views_archive` where `author_id` is not null and `year` >= ? and `collection` != '?' group by `author_id` order by `totalViews` desc;",
+      "example_sql": "select `author_id`, SUM(views) as totalViews from `views_archive` where `author_id` is not null and `year` >= 2025 and `collection` != 'nl' group by `author_id` order by `totalViews` desc;"
+    },
+    {
+      "count": 69,
+      "total_seconds": 329.793,
+      "max_seconds": 16.48308,
+      "avg_seconds": 4.78,
+      "max_rows_examined": 658431,
+      "total_rows_examined": 43307489,
+      "users": [
+        "admin[admin] @ localhost []"
+      ],
+      "last_time": "261123",
+      "normalized_sql": "SELECT /*!? SQL_NO_CACHE */ `id`, `user_id`, `pages_id`, `data`, `ts`, `ip`, `ua` FROM `sessions`;",
+      "example_sql": "SELECT /*!40001 SQL_NO_CACHE */ `id`, `user_id`, `pages_id`, `data`, `ts`, `ip`, `ua` FROM `sessions`;"
+    },
+    {
+      "count": 116,
+      "total_seconds": 285.529,
+      "max_seconds": 4.396503,
+      "avg_seconds": 2.461,
+      "max_rows_examined": 47225,
+      "total_rows_examined": 5025255,
+      "users": [
+        "rooteroni[rooteroni] @ localhost []"
+      ],
+      "last_time": "261013",
+      "normalized_sql": "select * from `news_items` where json_unquote(json_extract(`slug`, '?')) = '?' and `is_published_nl` = ? and `published_at` <= '?' and `news_items`.`deleted_at` is null and exists (select * from `models_to_domains` where `news_items`.`id` = `models_to_domains`.`model_id` and `domain_id` = ? and `model_type` = '?') and `is_submission` = ? limit ?; # User@Host: rooteroni[rooteroni] @ localhost [] # Thread_id: ? Schema: altena_ds_local QC_hit: No # Query_time: ?.? Lock_time: ?.? Rows_sent: ? Rows_examined: ? # Rows_affected: ? Bytes_sent: ? SET timestamp=?; select * from `news_items` where json_unquote(json_extract(`slug`, '?')) = '?' and `is_published_nl` = ? and `published_at` <= '?' and `news_items`.`deleted_at` is null and exists (select * from `models_to_domains` where `news_items`.`id` = `models_to_domains`.`model_id` and `domain_id` = ? and `model_type` = '?') and `is_submission` = ? limit ?;",
+      "example_sql": "select * from `news_items` where json_unquote(json_extract(`slug`, '$.\"nl\"')) = 'vrijwilligers-oorlogsmuseum-veen-zoeken-opslagruimte-2021-12-09' and `is_published_nl` = 1 and `published_at` <= '2026-09-19 20:13:00' and `news_items`.`deleted_at` is null and exists (select * from `models_to_domains` where `news_items`.`id` = `models_to_domains`.`model_id` and `domain_id` = 1 and `model_type` = 'App\\\\Models\\\\NewsItem') and `is_submission` = 0 limit 1; # User@Host: rooteroni[rooteroni] @ localhost [] # Thread_id: 1326865 Schema: altena_ds_local QC_hit: No # Query_time: 5.251165 Lock_time: 0.069444 Rows_sent: 1 Rows_examined: 43653 # Rows_affected: 0 Bytes_sent: 0 SET timestamp=1789841580; select * from `news_items` where json_unquote(json_extract(`slug`, '$.\"nl\"')) = 'meer-veiligheid-voor-boa-s-2022-01-29' and `is_published_nl` = 1 and `published_at` <= '2026-09-19 20:13:00' and `news_items`.`deleted_at` is null and exists (select * from `models_to_domains` where `news_items`.`id` = `models_to_domains`.`model_id` and `domain_id` = 1 and `model_type` = 'App\\\\Models\\\\NewsItem') and `is_submission` = 0 limit 1;"
+    },
+    {
+      "count": 65,
+      "total_seconds": 283.723,
+      "max_seconds": 15.649723,
+      "avg_seconds": 4.365,
+      "max_rows_examined": 368615,
+      "total_rows_examined": 21996605,
+      "users": [
+        "digisteden_31298379[digisteden_31298379] @ localhost []"
+      ],
+      "last_time": "261123",
+      "normalized_sql": "select `tags`.`id`, `tags`.`slug`, `tags`.`updated_at`, `tags`.`created_at` from `tags` where exists (select ? from `tags_to_objects` inner join `models_to_domains` on `models_to_domains`.`model_type` = `tags_to_objects`.`taggable_type` and `models_to_domains`.`model_id` = `tags_to_objects`.`object_id` where `tags_to_objects`.`tag_id` = `tags`.`id` and `models_to_domains`.`domain_id` = ?) and `id` is not null order by `id` asc limit ?;",
+      "example_sql": "select `tags`.`id`, `tags`.`slug`, `tags`.`updated_at`, `tags`.`created_at` from `tags` where exists (select 1 from `tags_to_objects` inner join `models_to_domains` on `models_to_domains`.`model_type` = `tags_to_objects`.`taggable_type` and `models_to_domains`.`model_id` = `tags_to_objects`.`object_id` where `tags_to_objects`.`tag_id` = `tags`.`id` and `models_to_domains`.`domain_id` = 1) and `id` is not null order by `id` asc limit 500;"
+    }
+  ]
+}

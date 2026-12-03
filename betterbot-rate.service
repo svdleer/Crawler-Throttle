@@ -1,0 +1,7 @@
+[Unit]
+Description=Adaptive aggregate better-bot Nginx throttle
+After=nginx.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/scripts/crawler-guard/betterbot_rate.py

@@ -5,7 +5,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 BASE=Path('/opt/scripts/crawler-guard'); STATE=BASE/'state/php-fpm-recovery.json'; LOCK=Path('/run/lock/digisteden-php-fpm-recovery.lock'); LOG=Path('/var/log/digisteden-php-fpm-recovery.log'); EVENTS=BASE/'state/events.ndjson'
-LOAD_THRESHOLD=10.0; REQUIRED_SAMPLES=3; COOLDOWN_SECONDS=1200; SERVICE='plesk-php84-fpm.service'
+LOAD_THRESHOLD=10.0; REQUIRED_SAMPLES=3; COOLDOWN_SECONDS=180; SERVICE='plesk-php84-fpm.service'
 
 def log(text):
     with LOG.open('a') as f:f.write(f'{datetime.now(timezone.utc).isoformat()} {text}\n')

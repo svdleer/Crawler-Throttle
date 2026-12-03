@@ -1,0 +1,134 @@
+[
+  {
+    "normalized": "select `viewable_type`, `viewable_id`, SUM(views) as totalViews from `views_archive` where `author_id` = ? and `year` >= ? and `collection` != '?' group by `viewable_type`, `viewable_id` order by `totalViews` desc limit ?;",
+    "count": 101,
+    "total_seconds": 2616.87,
+    "example_query_time": 197.116084,
+    "rows_examined": 939424,
+    "schema": "digisteden",
+    "explain_exit": 0,
+    "explain_stdout": "1\tSIMPLE\tviews_archive\tref\tidx_collection_year_type,idx_collection_type_year_id,idx_author_year_type_collection,idx_year_month_type_collection\tidx_author_year_type_collection\t9\tconst\t1991706\tUsing index condition; Using where; Using temporary; Using filesort\n",
+    "explain_stderr": ""
+  },
+  {
+    "normalized": "select * from `jobs` where `queue` = '?' and ((`reserved_at` is null and `available_at` <= ?) or (`reserved_at` <= ?)) order by `id` asc limit ? FOR UPDATE SKIP LOCKED;",
+    "count": 65,
+    "total_seconds": 2524.85,
+    "example_query_time": 50.038398,
+    "rows_examined": 0,
+    "schema": "digisteden",
+    "explain_exit": 0,
+    "explain_stdout": "1\tSIMPLE\tjobs\tref\tjobs_queue_index\tjobs_queue_index\t766\tconst\t1\tUsing index condition; Using where\n",
+    "explain_stderr": ""
+  },
+  {
+    "normalized": "SELECT /*!? SQL_NO_CACHE */ `id`, `loggable_type`, `object_id`, `user_id`, `action`, `description`, `mutations`, `created_at`, `updated_at` FROM `activity_logs`;",
+    "count": 206,
+    "total_seconds": 2504.25,
+    "example_query_time": 41.569763,
+    "rows_examined": 9857,
+    "schema": "dov_laravant",
+    "explain_exit": 0,
+    "explain_stdout": "1\tSIMPLE\tactivity_logs\tALL\tNULL\tNULL\tNULL\tNULL\t4858\t\n",
+    "explain_stderr": ""
+  },
+  {
+    "normalized": "select `year`, SUM(views) as totalViews from `views_archive` where `viewable_type` = '?' and `year` >= ? and `collection` != '?' group by `year` order by `year` desc;",
+    "count": 132,
+    "total_seconds": 2423.64,
+    "example_query_time": 168.612918,
+    "rows_examined": 4397633,
+    "schema": "digisteden",
+    "explain_exit": 0,
+    "explain_stdout": "1\tSIMPLE\tviews_archive\tref\tviews_archive_viewable_type_index,idx_views_archive_type_id_year_month,idx_collection_year_type,idx_collection_type_year_id,idx_stats,idx_year_month_type_collection\tidx_stats\t766\tconst\t3613118\tUsing where\n",
+    "explain_stderr": ""
+  },
+  {
+    "normalized": "select `viewable_type`, SUM(views) as totalViews from `views_archive` where `year` >= ? and `collection` != '?' group by `viewable_type`;",
+    "count": 67,
+    "total_seconds": 2112.16,
+    "example_query_time": 246.52929,
+    "rows_examined": 6809502,
+    "schema": "digisteden",
+    "explain_exit": 0,
+    "explain_stdout": "1\tSIMPLE\tviews_archive\tindex\tidx_collection_year_type,idx_collection_type_year_id,idx_year_month_type_collection\tviews_archive_viewable_type_index\t766\tNULL\t7226237\tUsing where\n",
+    "explain_stderr": ""
+  },
+  {
+    "normalized": "select * from `news_items` where `is_published_nl` = ? and `published_at` <= '?' and exists (select /*+ NO_SEMIJOIN() */ ? from `news_items_to_news_categories` where `news_items_to_news_categories`.`news_item_id` = `news_items`.`id` and `news_items_to_news_categories`.`news_category_id` = ?) and exists (select * from `models_to_domains` where `news_items`.`id` = `models_to_domains`.`model_id` and `domain_id` = ? and `model_type` = '?') and `news_items`.`deleted_at` is null and `is_submission` = ? order by `published_at` desc limit ?;",
+    "count": 450,
+    "total_seconds": 1784.43,
+    "example_query_time": 29.194389,
+    "rows_examined": 79912,
+    "schema": "digisteden",
+    "explain_exit": 0,
+    "explain_stdout": "1\tPRIMARY\tnews_items\tref\tPRIMARY,news_items_idx_deleted_at_is_submiss_published,idx_news_items_pubnl_deleted_submission_published\tnews_items_idx_deleted_at_is_submiss_published\t6\tconst,const\t43252\tUsing where\n1\tPRIMARY\t<subquery3>\teq_ref\tdistinct_key\tdistinct_key\t8\tfunc\t1\t\n1\tPRIMARY\t<subquery2>\teq_ref\tdistinct_key\tdistinct_key\t8\tfunc\t1\t\n3\tMATERIALIZED\tmodels_to_domains\tref\tmodels_to_domains_domain_id_foreign,models_to_domains_model_id_index,model_type,models_to_domains_idx_domain_id_model_type_model_id,idx_mtd_model_type_domain\tmodels_to_domains_idx_domain_id_model_type_model_id\t775\tconst,const\t16334\tUsing where; Using index\n2\tMATERIALIZED\tnews_items_to_news_categories\tref\tnews_items_to_news_categories_news_item_id_foreign,news_items_to_news_categories_news_category_id_foreign,idx_nitnc_category_item,idx_nitnc_item_category\tidx_nitnc_category_item\t9\tconst\t20860\tUsing index\n",
+    "explain_stderr": ""
+  },
+  {
+    "normalized": "select * from `news_items` where `is_published_nl` = ? and `published_at` <= '?' and `id` not in (?, ?, ?, ?, ?) and (exists (select * from `news_categories` inner join `news_items_to_news_categories` on `news_categories`.`id` = `news_items_to_news_categories`.`news_category_id` where `news_items`.`id` = `news_items_to_news_categories`.`news_item_id` and not `news_categories`.`id` = ? and not `news_categories`.`id` = ? and `news_categories`.`deleted_at` is null and exists (select * from `models_to_domains` where `news_categories`.`id` = `models_to_domains`.`model_id` and `domain_id` = ? and `model_type` = '?')) or not exists (select * from `news_categories` inner join `news_items_to_news_categories` on `news_categories`.`id` = `news_items_to_news_categories`.`news_category_id` where `news_items`.`id` = `news_items_to_news_categories`.`news_item_id` and `news_categories`.`deleted_at` is null and exists (select * from `models_to_domains` where `news_categories`.`id` = `models_to_domains`.`model_id` and `domain_id` = ? and `model_type` = '?'))) and exists (select * from `models_to_domains` where `news_items`.`id` = `models_to_domains`.`model_id` and `domain_id` = ? and `model_type` = '?') and `news_items`.`deleted_at` is null and `is_submission` = ? order by `published_at` desc limit ?;",
+    "count": 440,
+    "total_seconds": 1516.99,
+    "example_query_time": 19.373481,
+    "rows_examined": 70372,
+    "schema": "digisteden",
+    "explain_exit": 0,
+    "explain_stdout": "1\tPRIMARY\tnews_items\tref\tPRIMARY,news_items_idx_deleted_at_is_submiss_published,idx_news_items_pubnl_deleted_submission_published\tnews_items_idx_deleted_at_is_submiss_published\t6\tconst,const\t43252\tUsing where\n1\tPRIMARY\t<subquery6>\teq_ref\tdistinct_key\tdistinct_key\t8\tfunc\t1\t\n6\tMATERIALIZED\tmodels_to_domains\trange\tmodels_to_domains_domain_id_foreign,models_to_domains_model_id_index,model_type,models_to_domains_idx_domain_id_model_type_model_id,idx_mtd_model_type_domain\tmodels_to_domains_idx_domain_id_model_type_model_id\t784\tNULL\t20294\tUsing where; Using index\n4\tMATERIALIZED\tnews_categories\tref\tPRIMARY,news_categories_parent_id_foreign,idx_news_categories_flags\tidx_news_categories_flags\t5\tconst\t22\tUsing where; Using index\n4\tMATERIALIZED\t<subquery5>\teq_ref\tdistinct_key\tdistinct_key\t8\tfunc\t1\t\n4\tMATERIALIZED\tnews_items_to_news_categories\tref\tnews_items_to_news_categories_news_item_id_foreign,news_items_to_news_categories_news_category_id_foreign,idx_nitnc_category_item,idx_nitnc_item_category\tidx_nitnc_category_item\t9\tdigisteden.news_categories.id\t1623\tUsing where; Using index\n5\tMATERIALIZED\tmodels_to_domains\tref\tmodels_to_domains_domain_id_foreign,models_to_domains_model_id_index,model_type,models_to_domains_idx_domain_id_model_type_model_id,idx_mtd_model_type_domain\tmodels_to_domains_idx_domain_id_model_type_model_id\t775\tconst,const\t11\tUsing where; Using index\n2\tMATERIALIZED\tnews_categories\tref\tPRIMARY,news_categories_parent_id_foreign,idx_news_categories_flags\tidx_news_categories_flags\t5\tconst\t22\tUsing where; Using index\n2\tMATERIALIZED\t<subquery3>\teq_ref\tdistinct_key\tdistinct_key\t8\tfunc\t1\t\n2\tMATERIALIZED\tnews_items_to_news_categories\tref\tnews_items_to_news_categories_news_item_id_foreign,news_items_to_news_categories_news_category_id_foreign,idx_nitnc_category_item,idx_nitnc_item_category\tnews_items_to_news_categories_news_category_id_foreign\t9\tdigisteden.news_categories.id\t85\t\n3\tMATERIALIZED\tmodels_to_domains\trange\tmodels_to_domains_domain_id_foreign,models_to_domains_model_id_index,model_type,models_to_domains_idx_domain_id_model_type_model_id,idx_mtd_model_type_domain\tmodels_to_domains_idx_domain_id_model_type_model_id\t784\tNULL\t10\tUsing where; Using index\n",
+    "explain_stderr": ""
+  },
+  {
+    "normalized": "SELECT /*!? SQL_NO_CACHE */ `id`, `viewable_type`, `viewable_id`, `month`, `year`, `collection`, `views`, `author_id` FROM `views_archive`;",
+    "count": 69,
+    "total_seconds": 1282.42,
+    "example_query_time": 40.2462,
+    "rows_examined": 7106845,
+    "schema": "digisteden",
+    "explain_exit": 0,
+    "explain_stdout": "1\tSIMPLE\tviews_archive\tALL\tNULL\tNULL\tNULL\tNULL\t7226237\t\n",
+    "explain_stderr": ""
+  },
+  {
+    "normalized": "select sum(`views`) as aggregate from `views_archive` where `year` >= ? and `collection` != '?';",
+    "count": 71,
+    "total_seconds": 1148.94,
+    "example_query_time": 103.157632,
+    "rows_examined": 6809502,
+    "schema": "digisteden",
+    "explain_exit": 0,
+    "explain_stdout": "1\tSIMPLE\tviews_archive\tALL\tidx_collection_year_type,idx_collection_type_year_id,idx_year_month_type_collection\tNULL\tNULL\tNULL\t7226237\tUsing where\n",
+    "explain_stderr": ""
+  },
+  {
+    "normalized": "select `tags`.`id`, `tags`.`slug`, `tags`.`updated_at`, `tags`.`created_at` from `tags` where exists (select ? from `tags_to_objects` inner join `models_to_domains` on `models_to_domains`.`model_type` = `tags_to_objects`.`taggable_type` and `models_to_domains`.`model_id` = `tags_to_objects`.`object_id` where `tags_to_objects`.`tag_id` = `tags`.`id` and `models_to_domains`.`domain_id` = ?) and `id` > ? order by `id` asc limit ?;",
+    "count": 325,
+    "total_seconds": 1113.25,
+    "example_query_time": 8.648393,
+    "rows_examined": 323490,
+    "schema": "digisteden",
+    "explain_exit": 0,
+    "explain_stdout": "1\tPRIMARY\ttags\trange\tPRIMARY\tPRIMARY\t8\tNULL\t23549\tUsing where\n1\tPRIMARY\t<subquery2>\teq_ref\tdistinct_key\tdistinct_key\t8\tfunc\t1\t\n2\tMATERIALIZED\ttags_to_objects\trange\ttags_to_objects_taggable_type_object_id_tag_id_unique,tags_to_objects_tag_id_foreign,tags_to_objects_object_id_index,tags_to_objects_taggable_type_index\ttags_to_objects_tag_id_foreign\t9\tNULL\t34526\tUsing index condition\n2\tMATERIALIZED\tmodels_to_domains\tref\tmodels_to_domains_domain_id_foreign,models_to_domains_model_id_index,model_type,models_to_domains_idx_domain_id_model_type_model_id,idx_mtd_model_type_domain\tmodels_to_domains_idx_domain_id_model_type_model_id\t784\tconst,digisteden.tags_to_objects.taggable_type,digisteden.tags_to_objects.object_id\t1\tUsing index\n",
+    "explain_stderr": ""
+  },
+  {
+    "normalized": "select `current`.`viewable_type`, `current`.`viewable_id`, SUM(current.views) as current_views, SUM(IFNULL(previous.views, ?)) as previous_views, SUM(current.views) - SUM(IFNULL(previous.views, ?)) as growth, CASE WHEN SUM(IFNULL(previous.views, ?)) > ? THEN ((SUM(current.views) - SUM(IFNULL(previous.views, ?))) / SUM(IFNULL(previous.views, ?))) * ? ELSE ? END as growth_percentage from `views_archive` as `current` left join `views_archive` as `previous` on `current`.`viewable_id` = `previous`.`viewable_id` and `current`.`viewable_type` = `previous`.`viewable_type` and `previous`.`month` = ? and `previous`.`year` = ? and `previous`.`collection` != '?' where `current`.`month` = ? and `current`.`year` = ? and `current`.`collection` != '?' group by `current`.`viewable_type`, `current`.`viewable_id` having `growth` > ? order by `growth_percentage` desc limit ?;",
+    "count": 33,
+    "total_seconds": 1088.27,
+    "example_query_time": 42.894391,
+    "rows_examined": 920799,
+    "schema": "digisteden",
+    "explain_exit": 0,
+    "explain_stdout": "1\tSIMPLE\tcurrent\tref\tidx_collection_year_type,idx_collection_type_year_id,idx_year_month_type_collection\tidx_year_month_type_collection\t3\tconst,const\t443480\tUsing index condition; Using where; Using temporary; Using filesort\n1\tSIMPLE\tprevious\tref\tviews_archive_viewable_type_index,views_archive_viewable_id_index,idx_views_archive_type_id_year_month,idx_collection_year_type,idx_collection_type_year_id,idx_stats,idx_year_month_type_collection\tidx_views_archive_type_id_year_month\t777\tdigisteden.current.viewable_type,digisteden.current.viewable_id,const,const\t1\tUsing where\n",
+    "explain_stderr": ""
+  },
+  {
+    "normalized": "select `viewable_type`, COUNT(DISTINCT viewable_id) as total_items, SUM(views) as total_views, AVG(views) as avg_views, MAX(views) as max_views from `views_archive` where `year` >= ? and `collection` != '?' group by `viewable_type` order by `total_views` desc;",
+    "count": 28,
+    "total_seconds": 988.22,
+    "example_query_time": 62.356041,
+    "rows_examined": 6809522,
+    "schema": "digisteden",
+    "explain_exit": 0,
+    "explain_stdout": "1\tSIMPLE\tviews_archive\tindex\tidx_collection_year_type,idx_collection_type_year_id,idx_year_month_type_collection\tviews_archive_viewable_type_index\t766\tNULL\t7226237\tUsing where; Using temporary; Using filesort\n",
+    "explain_stderr": ""
+  }
+]

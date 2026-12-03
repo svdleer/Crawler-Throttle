@@ -1,0 +1,7 @@
+[Unit]
+Description=Refresh Iris verified Facebook crawler Nginx flag
+After=nginx.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/scripts/crawler-guard/sync_facebook_crawler_throttle.py

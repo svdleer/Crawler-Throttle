@@ -61,20 +61,43 @@ def main() -> int:
         state['mysql'] = mysql_state
         STATE.parent.mkdir(parents=True, exist_ok=True); STATE.write_text(json.dumps(state))
         required = int(config.get('REQUIRED_SAMPLES','3'))
-        if state['overload_samples'] < required:
-            log(f"sample load={load:.2f} mysql_cpu={cpu:.1f} overload_samples={state['overload_samples']}/{required}")
-            return 0
-        allowed_users = set(config.get('ALLOWED_USERS','digisteden_31298379').split(',')); min_time = int(config.get('MIN_QUERY_SECONDS','60'))
-        for row in mysql_rows():
+        allowed_users = set(config.get('ALLOWED_USERS','digisteden_31298379').split(','))
+        min_time = int(config.get('MIN_QUERY_SECONDS','60'))
+        # Hard ceiling: a single SELECT running this long is pathological and can
+        # jam the whole server, so it is killed immediately regardless of the
+        # sustained-overload gating below.
+        hard_kill_seconds = int(config.get('HARD_KILL_SECONDS','30'))
+        overloaded = state['overload_samples'] >= required
+
+        def eligible(row):
             sql = row['info'].lstrip().lower()
-            if row['user'] not in allowed_users or row['db'] != 'digisteden' or int(row['time']) < min_time: continue
-            if not sql.startswith('select') or 'information_schema' in sql or 'performance_schema' in sql: continue
-            message = f"eligible id={row['id']} user={row['user']} db={row['db']} seconds={row['time']} load={load:.2f} mysql_cpu={cpu:.1f} mode={mode}"
+            if row['user'] not in allowed_users or row['db'] != 'digisteden':
+                return False
+            if not sql.startswith('select') or 'information_schema' in sql or 'performance_schema' in sql:
+                return False
+            return True
+
+        acted = False
+        for row in mysql_rows():
+            if not eligible(row):
+                continue
+            secs = int(row['time'])
+            # Kill if: query exceeds the hard ceiling (always), OR the system is in
+            # sustained overload and the query is past the softer min_time.
+            hard = secs >= hard_kill_seconds
+            soft = overloaded and secs >= min_time
+            if not (hard or soft):
+                continue
+            trigger = 'hard' if hard else 'overload'
+            message = f"trigger={trigger} id={row['id']} user={row['user']} db={row['db']} seconds={secs} load={load:.2f} mysql_cpu={cpu:.1f} mode={mode}"
             if mode == 'apply':
                 subprocess.run(['sudo','-n','mysql','-e',f'KILL QUERY {int(row["id"])}'], check=True)
                 log('KILLED '+message)
             else:
                 log('WOULD_KILL '+message)
+            acted = True
+        if not acted:
+            log(f"sample load={load:.2f} mysql_cpu={cpu:.1f} overload_samples={state['overload_samples']}/{required} hard_kill={hard_kill_seconds}s")
     return 0
 
 if __name__ == '__main__':

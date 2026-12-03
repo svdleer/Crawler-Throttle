@@ -75,3 +75,17 @@ sudo install -m 0600 -o root -g root /dev/null /etc/digisteden-crawler-guard/all
 ```
 
 The controller consumes and deletes that file on the next dry-run invocation. Removing `force-apply.lock` disables the apply-only safeguard and should only be done with an explicit operational decision.
+
+## Adaptive aggregate better-bot throttle
+
+The optional `nginx-betterbot-aggregate.conf` layer shapes recognized better-bot User-Agents in one shared per-server bucket, so rotating Ahrefs addresses cannot each receive a full per-IP allowance. It recognizes `AhrefsBot`, `AhrefsSiteAudit`, `Amazonbot`, `Applebot`, `DotBot`, and `ExaSearchBot`. `SemrushBot` is intentionally excluded because it remains in the existing stricter bad-bot lane; this layer does not remove or override any bad-bot, scanner, pressure, firewall, or Cloudflare rule.
+
+Install the Nginx fragment in the normal `http{}` context and validate it with `nginx -t`. Install `betterbot_rate.py` at `/opt/scripts/crawler-guard/betterbot_rate.py`, install `betterbot-rate.service` and `betterbot-rate.timer`, then enable the timer. The controller uses load `<5` for `30r/s`, `5–<15` for `10r/s`, and `>=15` for `2r/s`. It rewrites `/etc/nginx/betterbot-rate-state.conf` and reloads Nginx only when the active band changes. When `TOOLING_ENABLED=off`, it clears all three aggregate keys and reloads once if needed, preserving the existing disable policy.
+
+The throttle is deliberately a shaping layer rather than a trust decision: User-Agent strings can be forged, and existing bad-bot classification still applies independently. Roll back by setting `BETTER_BOT_RATE_ENABLED=off`, running the controller once, and removing the Nginx fragment after a successful `nginx -t`.
+
+## Residential rate policy
+
+Observed one-hour traffic on 26 September 2026 showed ordinary residential/mobile-like peaks at approximately 21 requests/minute at Digistad p99 and 64 requests/minute at Iris p99, with short outliers up to 127 and 77 requests/minute respectively. The previous Digistad Cloudflare rule of 2 requests per 10 seconds was below that normal burst range and could return 429 too quickly. It is now 10 requests per 10 seconds with the same 10-second mitigation timeout.
+
+Recognized residential candidates are now **report-only**: they do not create a temporary crawler record, do not enter the PHP-FPM pressure map, and do not enter automatic firewall or Cloudflare enforcement. The `RESIDENTIAL_TEMP_SECONDS` setting remains at 900 seconds only for compatibility with older deployments. Bad-bot, scanner-path, instant-block, firewall, and Cloudflare protections remain independent; residential networks are not added to the trusted bypass list.

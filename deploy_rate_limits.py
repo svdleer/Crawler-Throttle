@@ -47,10 +47,10 @@ for zone in request("/zones?status=active&per_page=50"):
         {
             "action": "block",
             "action_parameters": {"response": {"status_code": 429, "content": "Too many requests. Please try again later.", "content_type": "text/plain"}},
-            "description": "Emergency: 429 public dynamic crawler requests over 2/10s/IP",
+            "description": "Normal-user-safe edge 429 for public dynamic bursts over 10/10s/IP",
             "enabled": True,
             "expression": expression,
-            "ratelimit": {"characteristics": ["ip.src", "cf.colo.id"], "period": 10, "requests_per_period": 2, "mitigation_timeout": 10},
+            "ratelimit": {"characteristics": ["ip.src", "cf.colo.id"], "period": 10, "requests_per_period": 10, "mitigation_timeout": 10},
         },
     )
     print(name)

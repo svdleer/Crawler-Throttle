@@ -1,0 +1,9 @@
+[Unit]
+Description=Watch Meta crawler CIDR source for Iris throttle updates
+
+[Path]
+PathChanged=/etc/nginx/facebook-crawlers.conf
+Unit=facebook-crawler-throttle-sync.service
+
+[Install]
+WantedBy=multi-user.target

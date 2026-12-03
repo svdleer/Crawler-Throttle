@@ -1,0 +1,30 @@
+# Manual, server-wide crawler blocks.
+# AS137280 (Kingsoft Cloud) announced prefixes, RIPEstat snapshot 2026-11-16.
+# These entries are intentionally broad and affect all origin vhosts on Digistad.
+104.166.180.0/23
+104.250.32.0/24
+104.250.33.0/24
+104.250.34.0/23
+104.250.38.0/23
+104.250.46.0/23
+104.250.48.0/23
+104.250.50.0/23
+104.250.52.0/22
+104.250.56.0/23
+104.250.58.0/23
+107.155.51.0/24
+107.155.52.0/23
+107.155.53.0/24
+120.92.192.0/24
+120.92.193.0/24
+169.197.116.0/23
+213.255.230.0/24
+2402:47c0::/32
+2402:47c0:100::/40
+2402:47c0:200::/40
+# Retained earlier manual block; it is unrelated to AS137280.
+212.58.112.0/20
+# Oracle Cloud range requested for crawler blocking.
+138.2.0.0/16
+# WOWrack range requested for crawler blocking.
+216.244.64.0/19

@@ -1,0 +1,18 @@
+[Unit]
+Description=Laravel scheduler for digisteden.nl
+After=network-online.target mariadb.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=dordrecht
+WorkingDirectory=/home/httpd/vhosts/digisteden.nl/httpdocs
+ExecStart=/home/httpd/vhosts/digisteden.nl/.phpenv/versions/8.4/bin/php artisan schedule:work
+Restart=always
+RestartSec=10
+KillMode=mixed
+TimeoutStopSec=30
+Environment=HOME=/home/httpd/vhosts/digisteden.nl
+
+[Install]
+WantedBy=multi-user.target
