@@ -135,6 +135,29 @@ def config_values() -> dict[str, str]:
     return values
 
 
+EVENTS_TAIL_DEFAULT = 150   # the dashboard shows the newest 150 events
+EVENTS_TAIL_MAX = 2000
+
+
+def tail_lines(path: Path, count: int, block: int = 65536) -> bytes:
+    """Return the last `count` complete lines of a file, reading backwards from
+    the end, so the cost does not grow with the size of the file."""
+    with path.open("rb") as handle:
+        handle.seek(0, 2)
+        end = handle.tell()
+        data = b""
+        position = end
+        while position > 0 and data.count(b"\n") <= count:
+            step = min(block, position)
+            position -= step
+            handle.seek(position)
+            data = handle.read(step) + data
+    lines = data.splitlines(keepends=True)
+    if position > 0 and lines:
+        lines = lines[1:]  # first line may be cut off mid-way
+    return b"".join(lines[-count:])
+
+
 _LOAD_THRESHOLDS: tuple[float, float, float] = (0.0, 5.0, 10.0)  # (read_at, green_max, amber_max)
 
 
@@ -323,6 +346,23 @@ class Handler(BaseHTTPRequestHandler):
         path = self.path.split("?", 1)[0]
         if path == "/health":
             self.reply(HTTPStatus.OK, {"ok": True})
+        elif path == "/events-tail":
+            try:
+                query = dict(item.split("=", 1) for item in self.path.split("?", 1)[1].split("&") if "=" in item) if "?" in self.path else {}
+                limit = max(1, min(int(query.get("limit", EVENTS_TAIL_DEFAULT)), EVENTS_TAIL_MAX))
+            except ValueError:
+                limit = EVENTS_TAIL_DEFAULT
+            try:
+                body = tail_lines(STATE / "events.ndjson", limit)
+            except OSError as error:
+                self.reply(HTTPStatus.INTERNAL_SERVER_ERROR, {"ok": False, "error": str(error)})
+                return
+            self.send_response(HTTPStatus.OK)
+            self.send_header("Content-Type", "application/x-ndjson")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(body)
         elif path == "/load":
             try:
                 self.reply(HTTPStatus.OK, {"ok": True, **live_load()})
