@@ -27,8 +27,54 @@ SUMMARY_TMP=$(mktemp "$STATE/dashboard-summary.json.XXXXXX")
 HTML_TMP=$(mktemp "$STATE/status.html.XXXXXX")
 trap 'rm -f "$JSON_TMP" "$POLICY_TMP" "$SUMMARY_TMP" "$HTML_TMP"' EXIT
 
+# Update load data first (before light_monitor runs)
+"$BASE/update_load.py" "$STATE/latest.json"
+LOAD_DATA=$(cat "$STATE/latest.json")
+
 if "$BASE/light_monitor.py" "$CONFIG" "$STATE/light-monitor-state.json" "$JSON_TMP" "$STATE/slow-candidates.json"; then
-    mv "$JSON_TMP" "$STATE/latest.json"
+    # Merge: preserve load data from update_load.py, add IP traffic from light_monitor
+    python3 << 'MERGE_EOF'
+import json, sys
+from pathlib import Path
+
+state_dir = Path(sys.argv[1])
+load_file = state_dir / 'latest.json'
+monitor_file = Path(sys.argv[2])
+
+try:
+    load_data = json.loads(load_file.read_text())
+except:
+    load_data = {}
+
+try:
+    monitor_data = json.loads(monitor_file.read_text())
+    load_data.update(monitor_data)
+except:
+    pass
+
+load_file.write_text(json.dumps(load_data))
+MERGE_EOF
+    python3 -c "
+import json, sys
+from pathlib import Path
+
+state_dir = Path('$STATE')
+load_file = state_dir / 'latest.json'
+monitor_file = Path('$JSON_TMP')
+
+try:
+    load_data = json.loads(load_file.read_text())
+except:
+    load_data = {}
+
+try:
+    monitor_data = json.loads(monitor_file.read_text())
+    load_data.update(monitor_data)
+except:
+    pass
+
+load_file.write_text(json.dumps(load_data))
+"
 
     # Control-plane release: the scheduled path is explicitly local dry-run.
     # Any later apply run must be a separate, reviewed manual operation.
