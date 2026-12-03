@@ -993,23 +993,6 @@ def main() -> None:
             record["until"] = None
             transitions.append({"at": stamp(current), "type": "permanent_block", "ip": ip, "level": 4, "reason": reason, "duration_seconds": duration, "permanent_until": record["permanent_until"]})
 
-    # Add a load event to track system load over time
-    try:
-        latest_data = json.loads(Path(args.latest).read_text())
-        load = latest_data.get("load")
-        if load is not None:
-            load_event = {
-                "at": stamp(current),
-                "type": "system_load_sample",
-                "load": load,
-                "load_5": latest_data.get("load_5"),
-                "load_15": latest_data.get("load_15"),
-                "cpu_count": latest_data.get("cpu_count"),
-            }
-            transitions.insert(0, load_event)
-    except Exception:
-        pass
-
     state["events"] = [event for event in state["events"] if event.get("at") and parse(event["at"]) >= cutoff] + transitions
     write_json(state_path, state)
     write_json(owners_path, cache)

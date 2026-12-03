@@ -27,32 +27,8 @@ SUMMARY_TMP=$(mktemp "$STATE/dashboard-summary.json.XXXXXX")
 HTML_TMP=$(mktemp "$STATE/status.html.XXXXXX")
 trap 'rm -f "$JSON_TMP" "$POLICY_TMP" "$SUMMARY_TMP" "$HTML_TMP"' EXIT
 
-# Refresh load data first (before light_monitor runs)
-"$BASE/update_load.py" "$STATE/latest.json"
-
 if "$BASE/light_monitor.py" "$CONFIG" "$STATE/light-monitor-state.json" "$JSON_TMP" "$STATE/slow-candidates.json"; then
-    # Merge load data with IP traffic data
-    python3 -c "
-import json
-from pathlib import Path
-
-state_dir = Path('$STATE')
-load_file = state_dir / 'latest.json'
-monitor_file = Path('$JSON_TMP')
-
-try:
-    load_data = json.loads(load_file.read_text())
-except:
-    load_data = {}
-
-try:
-    monitor_data = json.loads(monitor_file.read_text())
-    load_data.update(monitor_data)
-except:
-    pass
-
-load_file.write_text(json.dumps(load_data))
-"
+    mv "$JSON_TMP" "$STATE/latest.json"
 
     # Control-plane release: the scheduled path is explicitly local dry-run.
     # Any later apply run must be a separate, reviewed manual operation.
@@ -69,12 +45,6 @@ load_file.write_text(json.dumps(load_data))
     "$BASE/render_status.py" "$STATE/latest.json" "$HTML_TMP" "$STATE/dashboard-summary.json"
     mv "$HTML_TMP" "$STATE/status.html"
     chmod 0644 "$STATE/status.html"
-    
-    # Deploy nginx vhost config and reload
-    if [ -f "$BASE/vhost_nginx.conf" ]; then
-        cp "$BASE/vhost_nginx.conf" /etc/nginx/conf.d/digistad-crawler-guard.conf 2>/dev/null || true
-        nginx -t >/dev/null 2>&1 && nginx -s reload || true
-    fi
 else
     exit 1
 fi

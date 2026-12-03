@@ -209,41 +209,14 @@ def main() -> None:
         return ('https://' + host + path) if host and host != '-' else path
     url_counts = Counter(_full_url(ev) for events in light_state.get('ips', {}).values() for ev in events if ev and ev[0] >= hour_cutoff)
     top_urls_1h = [{'url': url, 'requests': count} for url, count in url_counts.most_common(10)]
-    # Server load: read from most recent system_load_sample event
+    # Server load: read /proc/loadavg and normalise per CPU core.
     load_1 = load_5 = load_15 = None
     cpu_count = os.cpu_count() or 1
-    
-    # Find the most recent load event
-    for event in reversed(events):
-        if event.get("type") == "system_load_sample":
-            load_1 = event.get("load")
-            load_5 = event.get("load_5")
-            load_15 = event.get("load_15")
-            if event.get("cpu_count"):
-                cpu_count = event.get("cpu_count")
-            break
-    
-    # Fallback to latest.json if no event found
-    if load_1 is None:
-        try:
-            state_dir = Path(state_path).parent
-            latest = json.loads((state_dir / 'latest.json').read_text())
-            if 'load' in latest:
-                load_1 = latest.get('load')
-                load_5 = latest.get('load_5')
-                load_15 = latest.get('load_15')
-                if latest.get('cpu_count'):
-                    cpu_count = latest.get('cpu_count')
-        except Exception:
-            pass
-    
-    # Last fallback to /proc/loadavg
-    if load_1 is None:
-        try:
-            parts = Path('/proc/loadavg').read_text().split()
-            load_1, load_5, load_15 = float(parts[0]), float(parts[1]), float(parts[2])
-        except Exception:
-            pass
+    try:
+        parts = Path('/proc/loadavg').read_text().split()
+        load_1, load_5, load_15 = float(parts[0]), float(parts[1]), float(parts[2])
+    except Exception:
+        pass
     # Level based on absolute 1-minute load: <5 green, 5-10 amber/orange, >10 red.
     # Thresholds align with the PHP-FPM overload trigger (load 10).
     load_green_max = float(config.get("LOAD_GREEN_MAX", 5))
