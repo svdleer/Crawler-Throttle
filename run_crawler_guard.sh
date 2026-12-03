@@ -69,6 +69,14 @@ load_file.write_text(json.dumps(load_data))
     "$BASE/render_status.py" "$STATE/latest.json" "$HTML_TMP" "$STATE/dashboard-summary.json"
     mv "$HTML_TMP" "$STATE/status.html"
     chmod 0644 "$STATE/status.html"
+    
+    # Copy dashboard files to web root for public access
+    WEB_ROOT="/var/www/digistad/html"
+    if [ -d "$WEB_ROOT" ]; then
+        cp "$STATE/dashboard-summary.json" "$WEB_ROOT/dashboard-summary.json"
+        cp "$STATE/status.html" "$WEB_ROOT/status.html"
+        chmod 0644 "$WEB_ROOT/dashboard-summary.json" "$WEB_ROOT/status.html"
+    fi
 else
     exit 1
 fi
