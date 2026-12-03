@@ -71,12 +71,15 @@ load_file.write_text(json.dumps(load_data))
     chmod 0644 "$STATE/status.html"
     
     # Copy dashboard files to web root for public access
-    WEB_ROOT="/var/www/digistad/html"
-    if [ -d "$WEB_ROOT" ]; then
-        cp "$STATE/dashboard-summary.json" "$WEB_ROOT/dashboard-summary.json"
-        cp "$STATE/status.html" "$WEB_ROOT/status.html"
-        chmod 0644 "$WEB_ROOT/dashboard-summary.json" "$WEB_ROOT/status.html"
-    fi
+    # Try common Plesk paths
+    for WEB_ROOT in /var/www/vhosts/digistad.avant.nl/httpdocs /var/www/digistad/html /home/digistad/public_html; do
+        if [ -d "$WEB_ROOT" ]; then
+            cp "$STATE/dashboard-summary.json" "$WEB_ROOT/dashboard-summary.json" 2>/dev/null || true
+            cp "$STATE/status.html" "$WEB_ROOT/status.html" 2>/dev/null || true
+            chmod 0644 "$WEB_ROOT/dashboard-summary.json" "$WEB_ROOT/status.html" 2>/dev/null || true
+            break
+        fi
+    done
 else
     exit 1
 fi
