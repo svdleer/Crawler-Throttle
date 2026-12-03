@@ -22,6 +22,13 @@ import sys
 import time
 from pathlib import Path
 
+try:
+    from cpu_pressure import at_or_above, cpu_pressure, psi_threshold
+except ImportError:  # cpu_pressure.py not deployed on this host yet: PSI rule off
+    def cpu_pressure(): return None
+    def psi_threshold(_config, _key): return 0.0
+    def at_or_above(*_args): return False
+
 DEFAULT_BASE = Path('/opt/scripts/crawler-guard')
 DEFAULT_CONFIGS = (
     Path('/etc/digisteden-crawler-guard/crawler-guard.env'),
@@ -62,16 +69,33 @@ def load_average() -> float:
         return float(os.getloadavg()[0])
 
 
-def rate_band(load: float, config: dict[str, str]) -> str:
+def rate_band(load: float, config: dict[str, str], psi_high: bool = False) -> str:
     low_max = float(config.get('BETTER_BOT_RATE_LOW_LOAD_MAX', '5'))
     high_min = float(config.get('BETTER_BOT_RATE_HIGH_LOAD_MIN', '15'))
     if not low_max < high_min:
         raise ValueError('BETTER_BOT_RATE_LOW_LOAD_MAX must be below HIGH_LOAD_MIN')
+    # CPU pressure only ever tightens the limit; it never loosens it.
+    if psi_high or load >= high_min:
+        return 'high'
     if load < low_max:
         return 'low'
-    if load >= high_min:
-        return 'high'
     return 'normal'
+
+
+def psi_state(config: dict[str, str], previous: dict, now: float) -> tuple[bool, dict]:
+    """High CPU pressure (10 s window) with a hold time, so the band and the
+    nginx include do not flip every run. BETTER_BOT_RATE_HIGH_PSI_AVG10 unset
+    or 0 disables the rule."""
+    psi = cpu_pressure()
+    limit = psi_threshold(config, 'BETTER_BOT_RATE_HIGH_PSI_AVG10')
+    hold = int(config.get('BETTER_BOT_RATE_PSI_HOLD_SECONDS', '120'))
+    until = float(previous.get('psi_high_until') or 0)
+    if at_or_above(psi, 'avg10', limit):
+        until = now + hold
+    psi_high = limit > 0 and now < until
+    return psi_high, {'psi_avg10': psi.get('avg10') if psi else None,
+                      'psi_threshold': limit or None, 'psi_high': psi_high,
+                      'psi_high_until': until if psi_high else None}
 
 
 def rate_value(band: str, config: dict[str, str]) -> str:
@@ -140,7 +164,8 @@ def main() -> int:
     tooling_enabled = config.get('TOOLING_ENABLED', 'on').lower() in {'on', 'true', '1', 'apply'}
     controller_enabled = config.get('BETTER_BOT_RATE_ENABLED', 'on').lower() in {'on', 'true', '1', 'apply'}
     load = load_average()
-    band = rate_band(load, config)
+    psi_high, psi_metrics = psi_state(config, read_json(state_path, {}), time.time())
+    band = rate_band(load, config, psi_high)
     enabled = tooling_enabled and controller_enabled
     rendered_band = band if enabled else 'disabled'
     content = render_state(band, enabled)
@@ -162,6 +187,7 @@ def main() -> int:
             'nginx_valid': valid,
             'previous_band': previous.get('band'),
             'at': time.time(),
+            **psi_metrics,
         }, indent=2, sort_keys=True) + '\n')
         if not valid:
             print('betterbot_rate: nginx -t failed; restored previous include', file=sys.stderr)

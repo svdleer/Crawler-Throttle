@@ -24,6 +24,12 @@ from pathlib import Path
 
 from ip_lookup import is_verified_residential
 from plesk_trust import refresh as refresh_plesk_trust, overlaps as overlaps_plesk_trust
+try:
+    from cpu_pressure import at_or_above, cpu_pressure, psi_threshold
+except ImportError:  # cpu_pressure.py not deployed on this host yet: PSI rule off
+    def cpu_pressure(): return None
+    def psi_threshold(_config, _key): return 0.0
+    def at_or_above(*_args): return False
 
 BASE = Path('/opt/scripts/crawler-guard')
 STATE = BASE / 'state/pressure-429.json'
@@ -190,8 +196,13 @@ def service_status(service: str):
     return a, i, t
 
 
-def compute_pressure(cfg: dict, load: float):
-    """Return (pressure_bool, metrics_dict)."""
+def compute_pressure(cfg: dict, load: float, psi_high: bool = False):
+    """Return (pressure_bool, metrics_dict).
+
+    The CPU condition is "load above PRESSURE_LOAD" OR psi_high (CPU pressure
+    rule, see psi_state()). The PHP pool conditions are unchanged and still
+    required, so CPU pressure alone never activates the throttle.
+    """
     load_threshold = float(cfg.get('PRESSURE_LOAD', cfg.get('LOAD_THRESHOLD', '10')))
     pool = cfg.get('PRESSURE_PHP_POOL', 'digisteden.nl').strip()
 
@@ -201,16 +212,20 @@ def compute_pressure(cfg: dict, load: float):
         pool_min = int(cfg.get('PRESSURE_POOL_MIN', '12'))
         active, idle, raw = service_status(service)
         pool_workers = len(re.findall(r'php-fpm: pool ' + re.escape(pool), raw)) if raw else 0
-        pressure = load > load_threshold and pool_workers >= pool_min and idle == 0
+        cpu_high = load > load_threshold or psi_high
+        pressure = cpu_high and pool_workers >= pool_min and idle == 0
         return pressure, {'mode': 'single-pool', 'service': service, 'pool': pool,
-                          'active': active, 'idle': idle, 'pool_workers': pool_workers}
+                          'active': active, 'idle': idle, 'pool_workers': pool_workers,
+                          'trigger': trigger_name(pressure, load > load_threshold, psi_high)}
 
     # Aggregate mode (Iris): sum across many PHP-FPM services.
     services = [s.strip() for s in cfg.get('PRESSURE_PHP_SERVICES', '').split(',') if s.strip()]
     active_min = int(cfg.get('PRESSURE_ACTIVE_MIN', '20'))
     if not services:
         # No services configured/readable: pure load gate.
-        return (load >= load_threshold), {'mode': 'load-only', 'active': 0, 'idle': 0}
+        pressure = load >= load_threshold or psi_high
+        return pressure, {'mode': 'load-only', 'active': 0, 'idle': 0,
+                          'trigger': trigger_name(pressure, load >= load_threshold, psi_high)}
     total_active = total_idle = 0
     read_any = False
     for svc in services:
@@ -220,10 +235,41 @@ def compute_pressure(cfg: dict, load: float):
         total_active += a
         total_idle += i
     if not read_any:
-        return (load >= load_threshold), {'mode': 'load-only-fallback', 'active': 0, 'idle': 0}
-    pressure = load > load_threshold and total_active >= active_min and total_idle == 0
+        pressure = load >= load_threshold or psi_high
+        return pressure, {'mode': 'load-only-fallback', 'active': 0, 'idle': 0,
+                          'trigger': trigger_name(pressure, load >= load_threshold, psi_high)}
+    pressure = (load > load_threshold or psi_high) and total_active >= active_min and total_idle == 0
     return pressure, {'mode': 'aggregate', 'services': len(services),
-                      'active': total_active, 'idle': total_idle}
+                      'active': total_active, 'idle': total_idle,
+                      'trigger': trigger_name(pressure, load > load_threshold, psi_high)}
+
+
+def trigger_name(pressure: bool, load_high: bool, psi_high: bool):
+    """Which CPU signal caused an active pressure state (for the state file)."""
+    if not pressure:
+        return None
+    return 'load+psi' if load_high and psi_high else ('psi' if psi_high else 'load')
+
+
+def psi_state(cfg: dict, previous: dict, now: float):
+    """CPU pressure rule with a hold time.
+
+    psi_high becomes True when CPU pressure over the last 10 s reaches
+    PRESSURE_PSI_AVG10 percent and stays True for PRESSURE_PSI_HOLD_SECONDS after
+    the last reading at or above it, so a short dip does not flip the nginx map
+    (and reload nginx) every 30 s. PRESSURE_PSI_AVG10 unset or 0 disables the rule.
+    """
+    psi = cpu_pressure()
+    limit = psi_threshold(cfg, 'PRESSURE_PSI_AVG10')
+    hold = int(cfg.get('PRESSURE_PSI_HOLD_SECONDS', '120'))
+    until = float(previous.get('psi_high_until') or 0)
+    if at_or_above(psi, 'avg10', limit):
+        until = now + hold
+    psi_high = limit > 0 and now < until
+    return psi_high, {'psi_avg10': psi.get('avg10') if psi else None,
+                      'psi_avg60': psi.get('avg60') if psi else None,
+                      'psi_threshold': limit or None, 'psi_high': psi_high,
+                      'psi_high_until': until if psi_high else None}
 
 
 def main():
@@ -240,7 +286,9 @@ def main():
         fcntl.flock(l, fcntl.LOCK_EX | fcntl.LOCK_NB)
         load = float(Path('/proc/loadavg').read_text().split()[0])
         tooling_enabled = cfg.get('TOOLING_ENABLED', 'on').lower() == 'on'
-        pressure, metrics = compute_pressure(cfg, load)
+        psi_high, psi_metrics = psi_state(cfg, read_json(STATE, {}), time.time())
+        pressure, metrics = compute_pressure(cfg, load, psi_high)
+        metrics.update(psi_metrics)
         if not tooling_enabled:
             pressure = False
             metrics['mode'] = 'tooling_disabled'
