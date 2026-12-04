@@ -146,6 +146,7 @@ def analyse(args) -> dict:
     candidates.sort(key=lambda c: -c["requests"])
     return {
         "generated_at": now.isoformat(), "mode": "report", "log": args.log, "window_minutes": args.minutes,
+        "min_req": args.min_req, "min_distinct": args.min_distinct,
         "lines_in_window": scanned, "ips_seen": len(per), "candidate_count": len(candidates),
         "candidate_requests": sum(c["requests"] for c in candidates), "candidates": candidates,
     }

@@ -162,6 +162,19 @@ def transition_view(event: dict) -> dict:
     return {"at": local_time(event.get("at", "—")), "ip": event.get("ip", "—"), "domain": event.get("domain", "—"), "level": level, "reason": event.get("reason", "—"), "description": description}
 
 
+def scraper_block(config: dict[str, str]):
+    """Scraper detector / Turnstile figures, or None when not available on this
+    host (module or detector missing, e.g. Iris). Never breaks the dashboard."""
+    try:
+        from scraper_stats import scraper_summary
+    except ImportError:
+        return None
+    try:
+        return scraper_summary(config)
+    except Exception as error:  # dashboard must always build
+        return {"error": f"{type(error).__name__}: {error}"}
+
+
 def main() -> None:
     if len(sys.argv) != 5:
         raise SystemExit("usage: build_dashboard_summary.py CONFIG POLICY_LAST CONTROL_STATE OUTPUT")
@@ -250,6 +263,7 @@ def main() -> None:
             "temporary_expired": sum(event.get("type") == "temporary_expired" for event in recent_events),
             "permanent_proposed": sum(event.get("type") == "permanent_block" for event in recent_events),
         },
+        "scraper": scraper_block(config),
     }
     Path(output_path).write_text(json.dumps(output, indent=2, sort_keys=True) + "\n")
 
