@@ -1,0 +1,11 @@
+[Unit]
+Description=Digisteden crawler-guard: mirror permanent Cloudflare blocks to all zones of the account
+After=network-online.target
+
+[Service]
+Type=oneshot
+Nice=10
+TimeoutStartSec=15min
+ExecStart=/usr/bin/flock -n /run/lock/digisteden-cf-account-block.lock /usr/bin/python3 /opt/scripts/crawler-guard/cf_account_block_sync.py /etc/digisteden-crawler-guard/crawler-guard.env
+StandardOutput=append:/var/log/digisteden-cf-account-block.log
+StandardError=append:/var/log/digisteden-cf-account-block.log
