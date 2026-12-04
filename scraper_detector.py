@@ -124,7 +124,7 @@ def analyse(args) -> dict:
         ids = [i for _s, i in d["content"]]
         asc = sum(1 for a, b in zip(ids, ids[1:]) if b > a) / max(1, len(ids) - 1)
         f = {
-            "F2_id_sweep": distinct / n_content >= 0.8 and distinct >= 40,
+            "F2_id_sweep": distinct / n_content >= 0.8 and distinct >= args.min_distinct,
             "F3_no_assets": d["assets"] / d["req"] < 0.03,
             "F4_fixed_identity": len(d["uas"]) == 1 and len(d["refs"]) <= 4,
             "F5_referer_pattern": d["root_ref"] / n_content >= 0.9 and d["no_ref"] == 0,
@@ -156,6 +156,8 @@ def main() -> int:
     ap.add_argument("--log", default="/home/httpd/vhosts/digisteden.nl/logs/access_ssl_log")
     ap.add_argument("--minutes", type=int, default=60)
     ap.add_argument("--min-req", type=int, default=50)
+    ap.add_argument("--min-distinct", type=int, default=40,
+                    help="distinct article/agenda IDs needed for the ID-sweep feature (F2)")
     ap.add_argument("--max-bytes", type=int, default=120_000_000)
     ap.add_argument("--trusted-file", default="/etc/nginx/plesk-trusted-ips.conf")
     ap.add_argument("--exclude-file", action="append")

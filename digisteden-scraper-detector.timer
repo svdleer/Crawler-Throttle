@@ -1,0 +1,11 @@
+[Unit]
+Description=Run the Digisteden scraper detector (report only) every 2 minutes
+
+[Timer]
+OnBootSec=90s
+OnUnitActiveSec=2min
+AccuracySec=5s
+Unit=digisteden-scraper-detector.service
+
+[Install]
+WantedBy=timers.target

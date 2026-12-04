@@ -1,0 +1,11 @@
+[Unit]
+Description=Digisteden scraper detector, report only (crawler-guard)
+After=nginx.service
+
+[Service]
+Type=oneshot
+Nice=15
+IOSchedulingClass=idle
+ExecStart=/usr/bin/python3 /opt/scripts/crawler-guard/scraper_detector.py --minutes 60 --min-req 30 --min-distinct 30 --max-bytes 20000000 --output /opt/scripts/crawler-guard/state/scraper-candidates.json
+StandardOutput=append:/var/log/digisteden-scraper-detector.log
+StandardError=append:/var/log/digisteden-scraper-detector.log
